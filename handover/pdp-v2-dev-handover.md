@@ -1,6 +1,6 @@
 # MUTO — new PDP (v2) dev handover
 
-Date: 6 December 2026
+Date: 6 December 2026 (updated export: adds the "nine supplements in one jar" change)
 Store: muto.co (`c0xuhb-9e.myshopify.com`)
 
 ## 1. What this is
@@ -52,7 +52,7 @@ No other changed file references them, no Shopify page is assigned to the templa
 
 ## 4. Getting the files live
 
-The draft differs from live in 83 files: 16 new, 67 modified, none removed. Full list in the appendix.
+The draft differs from live in 86 files: 16 new, 70 modified, none removed. Full list in the appendix.
 
 Recommended route:
 
@@ -62,7 +62,7 @@ Recommended route:
 
 This keeps the original draft intact for the press page work to continue.
 
-Note on the file list: it comes from comparing file checksums between the two themes, transcribed by hand from the API. Confirm with `shopify theme pull` on both themes and a local diff before deploying.
+Note on the file list: 83 of the 86 entries come from comparing file checksums between the two themes, transcribed by hand from the API. The bottle, creatine and socks product templates were added afterwards, from a later copy edit. Confirm with `shopify theme pull` on both themes and a local diff before deploying.
 
 **Other work riding along in the draft.** The draft is not only the PDP. It also contains:
 
@@ -143,7 +143,7 @@ What those blocks do:
 Site-wide copy changes across templates and snippets:
 
 - Welcome kit value £72 → **£62**.
-- "five supplements" → **nine products**.
+- "five supplements" → **nine products** / **nine supplements in one jar**, including the home page hero and the "Replaces 9 supplements in one" card. Lines describing the customer's own habits ("Five supplements. No idea which one's working.", "The five supplements Dr Ash Kapoor recommends", the quote "Replaced five bottles") were left as five on purpose.
 - Clinical trial date December 2026 → **January 2027**.
 - Giveaway prize Garmin watch → **Apple Watch**, including prize images.
 
@@ -209,7 +209,7 @@ templates/product.muto-nad-bf-offer-v2.json
 templates/product.muto-nad-bf-offer.json
 ```
 
-### Modified (67)
+### Modified (70)
 
 ```
 assets/custom.css
@@ -271,6 +271,8 @@ templates/page.standards.json
 templates/page.zz-sci-restore.json
 templates/product.give-away.json
 templates/product.json
+templates/product.muto-bottle.json
+templates/product.muto-creatine.json
 templates/product.muto-jar.json
 templates/product.muto-nad-bf-lp-over-35.json
 templates/product.muto-nad-bf-lsttesta.json
@@ -279,6 +281,7 @@ templates/product.muto-nad-bf-premium-2.json
 templates/product.muto-nad-bf-premium.json
 templates/product.muto-nad-bf-v3.json
 templates/product.muto-nad-bf.json
+templates/product.muto-socks.json
 ```
 
 Some of the modified JSON templates differ from live only in formatting: the Garmin replacement re-serialised every template that mentioned Garmin, including those where only a wearables list matched and no text changed.
