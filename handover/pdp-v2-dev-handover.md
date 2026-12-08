@@ -1,6 +1,6 @@
 # MUTO — new PDP (v2) dev handover
 
-Date: 6 December 2026 (updated export: adds the "nine supplements in one jar" change)
+Date: 8 December 2026 (third export: adds the cart drawer restyle and its dynamic saving banner)
 Store: muto.co (`c0xuhb-9e.myshopify.com`)
 
 ## 1. What this is
@@ -75,7 +75,7 @@ Owner to confirm these are all meant to ship together. Only the press page has b
 
 **The page advertises a price the store cannot yet charge.** It shows "£45 a month for your first 3 months, then £60 a month · Save 35%". No selling plan with that structure exists. It needs a Skio plan of £45 × 3 then £60 on the 1-Month Supply before the template is assigned to the live product.
 
-Once the plan exists, check that the buy box, sticky bar, top bar and cart all show the same price.
+Once the plan exists, check that the buy box, sticky bar, top bar and cart all show the same price, and that the cart banner reads "Save 35% for 3 months + welcome kit included" (see the cart drawer notes in section 7).
 
 ## 6. The new page
 
@@ -140,6 +140,19 @@ What those blocks do:
 | `snippets/muto-bf-jobs.liquid` | Dark "perfect routine" band skipped on v2 only | v2 |
 | `snippets/muto-bf-compare-main.liquid` | Heading now "Nine products. Two capsules." | Pages using this compare block |
 
+### Cart drawer (`snippets/cart-drawer.liquid`)
+
+The cart drawer is shared by every page, so these changes apply site-wide once the theme is published. They are design and display only; no prices, quantities or cart logic were changed.
+
+- **Restyle to match the PDP.** A `<style>` block appended at the end of the snippet: lime `#C9FFB7` checkout button with ink text, ink prices (were dark green), cyan "Your savings" pill, mono labels, and the duplicate crossed-out price hidden (`.mc-cart-pricex__was`). Selectors use `html:not(#_):not(#_):not(#_) cart-drawer …` to outrank the older rules in the same file.
+- **Banner under the header** (`.mc-cart-banner`): now a lime strip, not a black box. Its text is built in Liquid just above the `<p class="mc-cart-banner">` element:
+  - `mc_bn_pct` is the saving as a whole percentage, rounded down. It uses the same sums as the totals block further down (what the paid lines would cost, less `cart.total_price`).
+  - `mc_bn_n` is the number of deliveries the intro price runs for. It is read from the first price step of the item's selling plan (`selling_plan.price_adjustments | first`, `order_count`), and only when the plan name contains `1-month`.
+  - Output: "Save {pct}% for {n} months + welcome kit included". Without an intro step it is "Save {pct}% + welcome kit included". With no saving it is "Welcome kit included".
+- **State today:** the 1-month plan is a flat £60 against £70, so the banner reads "Save 14% + welcome kit included".
+- **Untested path:** the "for {n} months" branch cannot be exercised until a plan with an introductory price exists. Test it as soon as the Skio plan in section 5 is created; the expected result is "Save 35% for 3 months + welcome kit included".
+- **Still to do once the plan exists:** the line under the product name ("Then £60 every month") and the savings row assume one flat price. They should be reworded to mirror the PDP ("£45 a month for your first 3 months, then £60 a month").
+
 Site-wide copy changes across templates and snippets:
 
 - Welcome kit value £72 → **£62**.
@@ -167,6 +180,8 @@ Left alone on purpose: lists of wearables that mention Garmin, a customer review
 
 - Add to cart from the main button and the sticky bar, on phone and desktop; the right plan lands in the cart at the right price.
 - Plan price matches in buy box, sticky bar, top bar and cart drawer.
+- Cart drawer: lime banner shows the right saving for a 1-month subscription, a 3-month subscription and a one-time purchase; checkout button, prices and savings pill match the PDP styling. Open it from a page other than the PDP as well.
+- The 1-month plan bills every 4 weeks, while the PDP and cart say "a month". Confirm which is intended.
 - Welcome kit shows five gifts on one row; tapping a tile opens its detail panel.
 - "View test results" and "View third-party testing results" open the results panel.
 - "View ingredients" scrolls to the ingredients section; the Immunity filter shows six ingredients.
