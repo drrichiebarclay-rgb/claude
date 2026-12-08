@@ -1,0 +1,41 @@
+{%- comment -%}
+  MUTO — offer top bar (muto-offer-topbar). The product page's green scrolling top bar, on every other page.
+  Rendered by sections/muto-bf-head.liquid. Same look and messages as the bar in the offer product template
+  (templates/product.muto-nad-bf-offer-v2.json, section "bf_bar"); a tap opens the NAD+ product page.
+{%- endcomment -%}
+{%- assign mc_obar_url = all_products['muto-nad-cellular-complex'].url | default: routes.all_products_collection_url -%}
+<style>
+/* Offer page top bar: a fixed strip in brand green whose messages drift right to left. The page starts below it. */
+html:root body{padding-top:44px}
+[id$="__muto-announce"]{display:none!important}
+.mc-obar{position:fixed;top:0;left:0;right:0;z-index:60;display:block;height:44px;overflow:hidden;background:#C9FFB7;color:#242223;text-decoration:none;white-space:nowrap}
+.mc-obar:hover,.mc-obar:focus-visible{color:#242223}
+.mc-obar:focus-visible{outline:2px solid #242223;outline-offset:-3px}
+.mc-obar__track{display:inline-flex;align-items:center;height:44px;animation:mcObar 110s linear infinite;will-change:transform}
+.mc-obar:hover .mc-obar__track,.mc-obar:focus-visible .mc-obar__track{animation-play-state:paused}
+.mc-obar__set{display:inline-flex;align-items:center}
+.mc-obar__i{display:inline-flex;align-items:center;gap:8px;padding:0 44px;font-family:var(--mc-mono,"Sometype Mono"),ui-monospace,monospace;font-size:13px;font-weight:500;line-height:1;letter-spacing:.1em;text-transform:uppercase}
+.mc-obar__i s{opacity:.6}
+.mc-obar__i b{font-weight:700}
+@keyframes mcObar{to{transform:translateX(-50%)}}
+@media (max-width:749px){.mc-obar__i{padding:0 28px;font-size:11.5px}.mc-obar__track{animation-duration:90s}}
+@media (prefers-reduced-motion:reduce){.mc-obar{overflow-x:auto;scrollbar-width:none}.mc-obar__track{animation:none}.mc-obar__set[aria-hidden]{display:none}}
+</style>
+<style>.mc-obar__i svg{flex:0 0 16px;width:16px;height:16px}</style>
+{%- capture mc_obar_items -%}
+<span class="mc-obar__i"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.5 10.3l2.4 2.4 4.6-5"/></svg>Daily energy, recovery and healthy ageing support</span>
+<span class="mc-obar__i"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5z"/><circle cx="10" cy="10" r="2"/></svg>Designed for what you need in midlife</span>
+<span class="mc-obar__i"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2.5h5M8.5 2.5v5L4 15.2a1.5 1.5 0 0 0 1.3 2.3h9.4a1.5 1.5 0 0 0 1.3-2.3L11.500 7.5v-5M6.3 12h7.4"/></svg>Recommended by leading scientists</span>
+<span class="mc-obar__i"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.6V4a1 1 0 0 1 1-1h6.6l6.4 6.4a1 1 0 0 1 0 1.4l-5.8 5.8a1 1 0 0 1-1.4 0z"/><circle cx="7" cy="7" r="1.2"/></svg>New customer offer: <b>£45</b> <s>£70</s> a month for your first 3 months · Save 35%</span>
+<span class="mc-obar__i"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="14" height="9" rx="1"/><path d="M2 5.5h16V8H2zM10 5.5V17M10 5.5C8.5 2.5 5 3 6 5.5M10 5.5c1.5-3 5-2.5 4 0"/></svg>Free welcome kit worth £62</span>
+{%- endcapture -%}
+<a class="mc-obar" id="mc-obar" href="{{ mc_obar_url }}" aria-label="Limited new customer offer: £45 a month for your first 3 months, was £70, save 35%, with a free welcome kit worth £62. See the offer.">
+  <span class="mc-obar__track" aria-hidden="true">
+    <span class="mc-obar__set">{{ mc_obar_items }}</span>
+    <span class="mc-obar__set" aria-hidden="true">{{ mc_obar_items }}</span>
+    <span class="mc-obar__set" aria-hidden="true">{{ mc_obar_items }}</span>
+    <span class="mc-obar__set" aria-hidden="true">{{ mc_obar_items }}</span>
+    <span class="mc-obar__set" aria-hidden="true">{{ mc_obar_items }}</span>
+    <span class="mc-obar__set" aria-hidden="true">{{ mc_obar_items }}</span>
+  </span>
+</a>
