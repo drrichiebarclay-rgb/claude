@@ -1,0 +1,12 @@
+# Christmas sticky header and gallery image (18 Dec 2026)
+
+Installed on the draft theme **Clone Of Live | Christmas Offer PDP [18-12]** (ID 207083766107) only. Not published.
+
+- `snippets/muto-xmas-header.liquid` (this folder): a right-to-left ticker in the PDP's clinical style. It is rendered site-wide from `layout/theme.liquid`, straight after the skip link, except on `jurni-funnel` pages:
+  `{%- unless template.suffix == 'jurni-funnel' -%}{%- render 'muto-xmas-header' -%}{%- endunless -%}`
+- Gallery: `muto-pdp-v9-14b.png` ("NAD+ doesn't work alone") added as slide `s11b` in `templates/product.muto-nad-bf-offer-v2.json`, after the NAD+ graph (`s11`, muto-pdp-v9-14.jpg).
+
+To check before publishing:
+- "53% off" compares £99 with £210 (3 × £70, the one-off price). Against the £150 Quarterly plan, it is 34% off.
+- "Recommended by six leading scientists": UK rules for supplements don't allow claims that cite recommendations from health professionals. Get this signed off.
+- The welcome kit is £87 here and on the draft PDP. Older pages say £62 or £77.
