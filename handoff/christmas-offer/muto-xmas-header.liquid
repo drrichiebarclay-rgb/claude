@@ -1,0 +1,60 @@
+{%- comment -%}
+  MUTO Christmas sticky header. Rendered in layout/theme.liquid, straight after the skip link.
+  A right-to-left ticker in the same style as the PDP's review ticker (.cl-mq in assets/muto-clinical.css):
+  two copies of the set slide by -50%, items separated by 1px rules, edges fade, pauses on hover, still under reduced motion.
+  Clinical style (DESIGN.md): ink bar, square corners, Neue Haas text, Sometype Mono label, one mint accent.
+  To change the copy, edit the list in `points` below (separated by |). To take the bar down, set END in the script.
+{%- endcomment -%}
+{%- assign points = 'Free welcome kit worth £87|90-day money-back guarantee|Recommended by six leading scientists' | split: '|' -%}
+<div class="mc-xh" id="mc-xh" role="region" aria-label="Christmas offer">
+  <a class="mc-xh__in" href="/products/muto-nad-cellular-complex">
+    <span class="mc-xh__sr">Christmas offer: 3 months for £99, 53% off. {{ points | join: '. ' }}. Shop now.</span>
+    <span class="mc-xh__mq" aria-hidden="true">
+      <span class="mc-xh__track">
+        {%- for pass in (1..2) -%}
+          <span class="mc-xh__set">
+            {%- for rep in (1..2) -%}
+              <span class="mc-xh__item"><span class="mc-xh__tag">Christmas offer</span><span class="mc-xh__deal">3 months for £99 · 53% off</span></span>
+              {%- for pt in points -%}<span class="mc-xh__item">{{ pt }}</span>{%- endfor -%}
+            {%- endfor -%}
+          </span>
+        {%- endfor -%}
+      </span>
+    </span>
+    <span class="mc-xh__cta" aria-hidden="true">Shop now</span>
+  </a>
+</div>
+<style>
+.mc-xh{--xh-font:"Neue Haas Grotesk Display Pro",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--xh-mono:"Sometype Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--xh-rule:rgba(255,255,255,.22);
+  position:-webkit-sticky;position:sticky;top:0;z-index:1000;background:#242223;color:#fff;border-bottom:1px solid var(--xh-rule);font-family:var(--xh-font);font-size:14px;font-weight:400;line-height:1.2;letter-spacing:0;text-transform:none}
+.mc-xh[hidden]{display:none}
+.mc-xh *{border-radius:0}
+.mc-xh__in{display:flex;align-items:stretch;color:inherit;text-decoration:none}
+.mc-xh__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mc-xh__mq{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.mc-xh__track{display:flex;width:max-content;animation:mc-xh-mq 60s linear infinite}
+.mc-xh:hover .mc-xh__track,.mc-xh__in:focus-visible .mc-xh__track{animation-play-state:paused}
+.mc-xh__set{display:flex}
+.mc-xh__item{display:flex;align-items:center;gap:14px;padding:11px 40px;border-right:1px solid var(--xh-rule);white-space:nowrap;color:rgba(255,255,255,.8)}
+.mc-xh__tag{font-family:var(--xh-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c9ffb7}
+.mc-xh__deal{font-weight:500;color:#fff}
+.mc-xh__cta{display:flex;align-items:center;flex:none;padding:0 clamp(20px,3.2vw,48px) 0 24px;border-left:1px solid var(--xh-rule);font-weight:500;white-space:nowrap}
+.mc-xh__in:hover .mc-xh__cta,.mc-xh__in:focus-visible .mc-xh__cta{text-decoration:underline;text-underline-offset:3px}
+.mc-xh__in:focus-visible{outline:1px solid #fff;outline-offset:-3px}
+@keyframes mc-xh-mq{to{transform:translateX(-50%)}}
+@media (max-width:749px){
+  .mc-xh{font-size:13px}
+  .mc-xh__item{padding:10px 28px}
+  .mc-xh__track{animation-duration:45s}
+  .mc-xh__cta{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mc-xh__track{animation:none}}
+</style>
+<script>
+/* END: when the bar disappears, e.g. '2026-12-31T23:59:00Z'. '' keeps it up until removed. */
+(function () {
+  var END = '';
+  var bar = document.getElementById('mc-xh');
+  if (bar && END && Date.now() >= new Date(END).getTime()) bar.hidden = true;
+})();
+</script>

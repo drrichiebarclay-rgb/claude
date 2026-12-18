@@ -1,0 +1,53 @@
+{%- comment -%}
+  Next-day delivery line under Add to cart (muto-clin-buy). Live: counts down to the 9pm UK cut-off and names the delivery day.
+  Rules: order before 21:00 UK time -> next day; from 21:00 -> the day after. Royal Mail Tracked 24 doesn't deliver on Sundays,
+  25-26 Dec or 1 Jan, so those dates roll on to the next delivery day. Change CUTOFF or NO_DELIVERY in the script.
+{%- endcomment -%}
+<div class="cl-ship" data-cl-ship>
+  <p class="cl-ship__when"><span class="cl-ship__dot" aria-hidden="true"></span><span data-cl-ship-text>Order by 9pm for next-day delivery</span></p>
+  <p class="cl-ship__rm">{%- render 'muto-royal-mail' -%}<span>Royal Mail Tracked 24</span></p>
+</div>
+<style>
+.cl .cl-ship{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;margin-top:12px;padding:12px 0;border-top:1px solid var(--cl-rule);border-bottom:1px solid var(--cl-rule);font-size:14px;line-height:1.35}
+.cl .cl-ship p{margin:0}
+.cl .cl-ship__when{display:flex;align-items:center;justify-content:center;gap:10px}
+.cl .cl-ship__when b{font-weight:500}
+.cl .cl-ship__dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%!important;background:#3fa45b;animation:clShip 2s ease-in-out infinite}
+@keyframes clShip{50%{opacity:.35}}
+.cl .cl-ship__rm{display:flex;align-items:center;gap:8px;font-family:var(--cl-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cl-ink-2,#5a5758);white-space:nowrap}
+.cl .cl-ship__rm img{display:block;width:26px;height:auto}
+.cl .cl-ship [data-cl-ship-count]{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.cl .cl-ship__dot{animation:none}}
+</style>
+<script>
+(function () {
+  var box = document.currentScript && document.currentScript.parentNode.querySelector('[data-cl-ship]');
+  box = box || document.querySelector('[data-cl-ship]');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  var txt = box.querySelector('[data-cl-ship-text]');
+  var CUTOFF = 21;                                   /* 9pm UK time */
+  var NO_DELIVERY = ['12-25', '12-26', '01-01'];     /* month-day, besides Sundays */
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function ord(n) { var t = n % 100; if (t > 10 && t < 14) return 'th'; return ['th', 'st', 'nd', 'rd'][n % 10] || 'th'; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ukNow() {
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    var o = {}; p.forEach(function (x) { o[x.type] = +x.value; }); return o;
+  }
+  function paint() {
+    var n = ukNow(), after = n.hour >= CUTOFF;
+    var d = new Date(Date.UTC(n.year, n.month - 1, n.day + (after ? 2 : 1)));
+    while (d.getUTCDay() === 0 || NO_DELIVERY.indexOf(pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate())) > -1) d.setUTCDate(d.getUTCDate() + 1);
+    var day = DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ord(d.getUTCDate()) + ' ' + MONTHS[d.getUTCMonth()];
+    var left = ((after ? 24 + CUTOFF : CUTOFF) - n.hour) * 3600 - n.minute * 60 - n.second;
+    var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+    var count = h > 0 ? h + 'h ' + pad(m) + 'm' : m + 'm ' + pad(s) + 's';
+    txt.innerHTML = 'Order within <b data-cl-ship-count>' + count + '</b> for delivery <b>' + day + '</b>';
+  }
+  paint();
+  setInterval(paint, 1000);
+})();
+</script>
