@@ -1,0 +1,82 @@
+{%- comment -%} MUTO clinical: the scientific board and the founder. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign people = section.blocks | where: 'type', 'person' -%}
+{%- assign facts = section.blocks | where: 'type', 'fact' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.lede != blank -%}<p class="cl__lede">{{ section.settings.lede }}</p>{%- endif -%}
+    </header>
+    {%- if people.size > 0 -%}
+      <ul class="cl-ppl" role="list">
+        {%- for b in people -%}
+          <li {{ b.shopify_attributes }}>
+            <div class="cl-ppl__img">
+              {%- if b.settings.image != blank -%}
+                {{ b.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 1100px) 15vw, (min-width: 600px) 30vw, 50vw', widths: '300, 450, 600', alt: b.settings.name }}
+              {%- endif -%}
+            </div>
+            <p class="cl-ppl__name">{{ b.settings.name }}</p>
+            <p class="cl-ppl__role cl__data">{{ b.settings.role }}</p>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if section.settings.quote != blank -%}
+      <div class="cl-fdr">
+        <div class="cl-fdr__img">
+          {%- if section.settings.image != blank -%}
+            {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 40vw, 100vw', widths: '600, 900, 1200', alt: section.settings.image_alt, style: 'object-position: 50% 30%' }}
+          {%- endif -%}
+        </div>
+        <div>
+          <blockquote class="cl-fdr__quote">{{ section.settings.quote }}</blockquote>
+          <p class="cl-fdr__by cl__data">{{ section.settings.quote_by }}</p>
+          {%- if section.settings.text != blank -%}<div class="cl-fdr__text cl__rte">{{ section.settings.text }}</div>{%- endif -%}
+          {%- if facts.size > 0 -%}
+            <dl class="cl-fdr__facts">
+              {%- for b in facts -%}
+                <div {{ b.shopify_attributes }}><dt class="cl__data">{{ b.settings.label }}</dt><dd>{{ b.settings.value }}</dd></div>
+              {%- endfor -%}
+            </dl>
+          {%- endif -%}
+          {%- if section.settings.link_label != blank -%}<p class="cl-fdr__link"><a class="cl__link" href="{{ section.settings.link }}">{{ section.settings.link_label }}</a></p>{%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical people",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "scientific-board" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Reviewed by seven scientists." },
+    { "type": "textarea", "id": "lede", "label": "Intro" },
+    { "type": "header", "content": "Founder" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "image_alt", "label": "Image alt text" },
+    { "type": "textarea", "id": "quote", "label": "Quote" },
+    { "type": "text", "id": "quote_by", "label": "Quote by" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link", "label": "Link" }
+  ],
+  "blocks": [
+    { "type": "person", "name": "Scientist", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Portrait" },
+      { "type": "text", "id": "name", "label": "Name", "default": "Dr Name" },
+      { "type": "text", "id": "role", "label": "Role" }
+    ] },
+    { "type": "fact", "name": "Founder fact", "settings": [
+      { "type": "text", "id": "label", "label": "Label" },
+      { "type": "text", "id": "value", "label": "Value" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical people" }]
+}
+{% endschema %}

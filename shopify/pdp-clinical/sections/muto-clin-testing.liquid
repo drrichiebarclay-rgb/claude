@@ -1,0 +1,108 @@
+{%- comment -%} MUTO clinical: quality standards, then the batch results and the certificates they come from. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign stds = section.blocks | where: 'type', 'standard' -%}
+{%- assign tests = section.blocks | where: 'type', 'test' -%}
+{%- assign certs = section.blocks | where: 'type', 'cert' -%}
+{%- assign groups = section.settings.test_groups | split: '|' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.lede != blank -%}<p class="cl__lede">{{ section.settings.lede }}</p>{%- endif -%}
+    </header>
+
+    {%- if stds.size > 0 -%}
+      <ul class="cl-std" role="list">
+        {%- for b in stds -%}
+          <li class="cl-std__item" {{ b.shopify_attributes }}>
+            <span class="cl__data">{{ b.settings.mark }}</span>
+            <h3 class="cl__h3">{{ b.settings.title }}</h3>
+            <div class="cl__rte">{{ b.settings.text }}</div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if tests.size > 0 -%}
+      <div class="cl-res" id="test-results">
+        <table class="cl-table">
+          <caption><span class="cl__h3">{{ section.settings.results_title }}</span>{%- if section.settings.results_sub != blank -%}<span class="cl__data" style="display:block;margin-top:6px">{{ section.settings.results_sub }}</span>{%- endif -%}</caption>
+          <thead><tr><th scope="col" class="cl__data">{{ section.settings.col_test }}</th><th scope="col" class="cl__data">{{ section.settings.col_limit }}</th><th scope="col" class="cl__data">{{ section.settings.col_result }}</th></tr></thead>
+          {%- for g in groups -%}
+            {%- assign gname = g | strip -%}
+            {%- assign hits = 0 -%}{%- for b in tests -%}{%- assign bg = b.settings.group | strip -%}{%- if bg == gname -%}{%- assign hits = hits | plus: 1 -%}{%- endif -%}{%- endfor -%}
+            {%- if hits == 0 -%}{%- continue -%}{%- endif -%}
+            <tbody>
+              <tr class="cl-res__group"><th scope="rowgroup" colspan="3">{{ gname }}</th></tr>
+              {%- for b in tests -%}{%- assign bg = b.settings.group | strip -%}{%- if bg != gname -%}{%- continue -%}{%- endif -%}
+                <tr {{ b.shopify_attributes }}><th scope="row" style="font-weight:500">{{ b.settings.name }}</th><td>{{ b.settings.spec }}</td><td>{{ b.settings.result }}</td></tr>
+              {%- endfor -%}
+            </tbody>
+          {%- endfor -%}
+        </table>
+        <div class="cl-res__aside">
+          {%- if section.settings.big_value != blank -%}
+            <p class="cl-res__big"><strong>{{ section.settings.big_value }}</strong><span class="cl__data" style="display:block;margin-top:12px;color:inherit">{{ section.settings.big_label }}</span></p>
+          {%- endif -%}
+          {%- if certs.size > 0 -%}
+            <div>
+              <p class="cl__data" style="margin-bottom:10px">{{ section.settings.certs_title }}</p>
+              <ul class="cl-certs" role="list">
+                {%- for b in certs -%}
+                  <li class="cl-cert" {{ b.shopify_attributes }}>
+                    <span class="cl-cert__lab">{{ b.settings.lab }}</span>
+                    <span style="font-size:14px">{{ b.settings.scope }}</span>
+                    <span class="cl__data">{{ b.settings.number }} · {{ b.settings.date }}</span>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.note != blank -%}<p class="cl__note">{{ section.settings.note }}</p>{%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical testing",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "standards" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": true },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Nothing gets in on trust." },
+    { "type": "textarea", "id": "lede", "label": "Intro" },
+    { "type": "text", "id": "results_title", "label": "Results title", "default": "Batch results" },
+    { "type": "text", "id": "results_sub", "label": "Results subtitle" },
+    { "type": "text", "id": "test_groups", "label": "Result groups, in order", "default": "Heavy metals|Microbes" },
+    { "type": "text", "id": "col_test", "label": "Column: test", "default": "Test" },
+    { "type": "text", "id": "col_limit", "label": "Column: limit", "default": "Limit" },
+    { "type": "text", "id": "col_result", "label": "Column: result", "default": "Result" },
+    { "type": "text", "id": "big_value", "label": "Highlight figure", "default": "300×" },
+    { "type": "text", "id": "big_label", "label": "Highlight label", "default": "Under the legal limit for lead" },
+    { "type": "text", "id": "certs_title", "label": "Certificates title", "default": "Certificates of analysis" },
+    { "type": "textarea", "id": "note", "label": "Note" }
+  ],
+  "blocks": [
+    { "type": "standard", "name": "Standard", "settings": [
+      { "type": "text", "id": "mark", "label": "Mark", "default": "Every batch" },
+      { "type": "text", "id": "title", "label": "Title", "default": "Every batch lab-tested" },
+      { "type": "richtext", "id": "text", "label": "Text" }
+    ] },
+    { "type": "test", "name": "Test result", "settings": [
+      { "type": "text", "id": "group", "label": "Group", "default": "Heavy metals" },
+      { "type": "text", "id": "name", "label": "Test", "default": "Lead (Pb)" },
+      { "type": "text", "id": "spec", "label": "Limit" },
+      { "type": "text", "id": "result", "label": "Result" }
+    ] },
+    { "type": "cert", "name": "Certificate", "settings": [
+      { "type": "text", "id": "lab", "label": "Lab" },
+      { "type": "text", "id": "scope", "label": "Scope" },
+      { "type": "text", "id": "number", "label": "Number" },
+      { "type": "text", "id": "date", "label": "Date" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical testing" }]
+}
+{% endschema %}

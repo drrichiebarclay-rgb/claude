@@ -1,0 +1,422 @@
+{%- comment -%}
+  MUTO clinical buy box. Gallery left, the buy decision right.
+  Plans: card N is the product's Nth subscription (Skio selling plan), in variant order, so price,
+  variant and selling plan always come from the product. Plan blocks only dress the cards. A plan block
+  with no live subscription behind it shows as a card that can be read but not bought yet.
+  The add to cart is the theme's own <product-form>, posting id + selling_plan, which is what Skio reads.
+{%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'muto-clinical.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign sid = section.id
+  assign form_id = 'cl-sub-' | append: sid
+  assign once_id = 'cl-once-' | append: sid
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign plans = section.blocks | where: 'type', 'plan'
+  assign outcomes = section.blocks | where: 'type', 'outcome'
+  assign gifts = section.blocks | where: 'type', 'gift'
+  assign laters = section.blocks | where: 'type', 'later'
+  assign folds = section.blocks | where: 'type', 'fold'
+
+  assign use_media = false
+  if slides.size == 0 and product != blank and product.media.size > 0
+    assign use_media = true
+  endif
+
+  assign sub_count = 0
+  assign seen_opts = ''
+  if product != blank
+    for pv in product.variants
+      assign mk = '|' | append: pv.option1 | append: '|'
+      unless seen_opts contains mk
+        assign seen_opts = seen_opts | append: mk
+        assign sub_count = sub_count | plus: pv.selling_plan_allocations.size
+      endunless
+    endfor
+  endif
+  assign card_count = plans.size
+  if sub_count > plans.size
+    assign card_count = sub_count
+  endif
+
+  assign once_variant = blank
+  if product != blank
+    for pv in product.variants
+      if once_variant == blank and pv.selling_plan_allocations.size == 0
+        assign once_variant = pv
+      endif
+    endfor
+  endif
+
+  assign lead = section.settings.lead_plan | default: 1
+  if lead > card_count
+    assign lead = 1
+  endif
+  assign lead_s = lead | append: ''
+-%}
+
+<div class="cl cl-buy" data-cl-buy id="cl-buy-{{ sid }}">
+  <div class="cl__wrap">
+    <div class="cl-buy__grid">
+
+      <div class="cl-buy__media">
+        <div class="cl-gal" data-cl-gal>
+          <div class="cl-gal__stage">
+            <div class="cl-gal__track" data-cl-track tabindex="-1">
+              {%- if use_media -%}
+                {%- assign slide_total = product.media.size -%}
+                {%- for m in product.media -%}
+                  {%- if forloop.first -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+                  <figure class="cl-gal__slide" id="cl-s-{{ sid }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ slide_total }}">
+                    {%- if m.media_type == 'image' -%}
+                      {{ m | image_url: width: 1800 | image_tag: loading: ld, sizes: '(min-width: 990px) 58vw, 100vw', widths: '600, 900, 1200, 1500, 1800', alt: m.alt }}
+                    {%- elsif m.media_type == 'video' -%}
+                      {{ m | video_tag: muted: true, loop: true, playsinline: true, controls: true, image_size: '1500x' }}
+                    {%- else -%}
+                      {{ m.preview_image | image_url: width: 1500 | image_tag: loading: 'lazy', alt: m.alt }}
+                    {%- endif -%}
+                  </figure>
+                {%- endfor -%}
+              {%- else -%}
+                {%- assign slide_total = slides.size -%}
+                {%- for b in slides -%}
+                  {%- if forloop.first -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+                  <figure class="cl-gal__slide" id="cl-s-{{ sid }}-{{ forloop.index }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ slide_total }}" {{ b.shopify_attributes }}>
+                    {%- if b.settings.image != blank -%}
+                      {{ b.settings.image | image_url: width: 1800 | image_tag: loading: ld, sizes: '(min-width: 990px) 58vw, 100vw', widths: '600, 900, 1200, 1500, 1800', alt: b.settings.image_alt }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </figure>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+            {%- if slide_total > 1 -%}
+              <p class="cl-gal__count cl__data" aria-hidden="true"><span data-cl-idx>1</span>&nbsp;/&nbsp;{{ slide_total }}</p>
+              <div class="cl-gal__nav">
+                <button type="button" class="cl-gal__arrow" data-cl-prev aria-label="{{ 'accessibility.previous_slide' | t }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.4"/></svg></button>
+                <button type="button" class="cl-gal__arrow" data-cl-next aria-label="{{ 'accessibility.next_slide' | t }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.4"/></svg></button>
+              </div>
+            {%- endif -%}
+          </div>
+          {%- if slide_total > 1 -%}
+            <ul class="cl-gal__thumbs" role="tablist" aria-label="{{ section.settings.gallery_label | escape }}">
+              {%- if use_media -%}
+                {%- for m in product.media -%}
+                  <li role="presentation"><button type="button" role="tab" class="cl-gal__thumb" data-cl-thumb="{{ forloop.index0 }}" aria-controls="cl-s-{{ sid }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" aria-label="{{ forloop.index }} / {{ slide_total }}">{{ m.preview_image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}</button></li>
+                {%- endfor -%}
+              {%- else -%}
+                {%- for b in slides -%}
+                  <li role="presentation"><button type="button" role="tab" class="cl-gal__thumb" data-cl-thumb="{{ forloop.index0 }}" aria-controls="cl-s-{{ sid }}-{{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" aria-label="{{ forloop.index }} / {{ slide_total }}">{%- if b.settings.image != blank -%}{{ b.settings.image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</button></li>
+                {%- endfor -%}
+              {%- endif -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="cl-buy__info">
+        {%- if section.settings.rating_text != blank -%}
+          <a class="cl-buy__rating" href="{{ section.settings.rating_link | default: '#reviews' }}">
+            <span class="cl-stars" aria-hidden="true">{%- for i in (1..5) -%}<svg viewBox="0 0 16 16"><path d="m8 1.2 2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 12l-4.3 2.3.9-4.8L1.1 6.2l4.8-.6z"/></svg>{%- endfor -%}</span>
+            <span>{{ section.settings.rating_text }}</span>
+          </a>
+        {%- endif -%}
+        <h1 class="cl-buy__title">{{ section.settings.heading | default: product.title }}</h1>
+        {%- if section.settings.spec != blank -%}<p class="cl-buy__spec cl__data">{{ section.settings.spec }}</p>{%- endif -%}
+        {%- if section.settings.claim != blank -%}<div class="cl-buy__claim cl__rte">{{ section.settings.claim }}</div>{%- endif -%}
+
+        {%- if outcomes.size > 0 -%}
+          <ul class="cl-out" role="list">
+            {%- for b in outcomes -%}
+              <li {{ b.shopify_attributes }}><span class="cl__data">{{ b.settings.label }}</span><span>{{ b.settings.text }}</span></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- assign sub_variant = '' -%}
+        {%- assign sub_plan = '' -%}
+        {%- assign cta_price = '' -%}
+        {%- assign lead_preview = false -%}
+        {%- assign lead_name = '' -%}
+        {%- if card_count > 0 -%}
+        <fieldset class="cl-plans" data-cl-plans>
+          <legend><span class="cl__data">{{ section.settings.plans_label }}</span></legend>
+          {%- for n in (1..card_count) -%}
+            {%- liquid
+              assign idx0 = n | minus: 1
+              assign pb = plans[idx0]
+              assign v = blank
+              assign plan_id = ''
+              assign unit = 0
+              assign was_unit = 0
+              assign plan_name = ''
+              assign seen = 0
+              assign seen_opts = ''
+              if product != blank
+                for pv in product.variants
+                  assign mk = '|' | append: pv.option1 | append: '|'
+                  unless seen_opts contains mk
+                    assign seen_opts = seen_opts | append: mk
+                    for al in pv.selling_plan_allocations
+                      if seen == idx0
+                        assign v = pv
+                        assign plan_id = al.selling_plan.id
+                        assign unit = al.price
+                        assign was_unit = al.compare_at_price
+                        assign plan_name = al.selling_plan.name
+                      endif
+                      assign seen = seen | plus: 1
+                    endfor
+                  endunless
+                endfor
+              endif
+              assign is_preview = false
+              if v == blank
+                if pb == blank
+                  continue
+                endif
+                assign is_preview = true
+              endif
+              assign price_text = pb.settings.price
+              assign was_text = pb.settings.was
+              assign day_text = ''
+              assign available = true
+              if v != blank
+                assign price_text = unit | money_without_trailing_zeros | strip_html
+                assign was_text = ''
+                if was_unit == blank or was_unit == 0
+                  assign was_unit = v.compare_at_price
+                endif
+                if was_unit > unit
+                  assign was_text = was_unit | money_without_trailing_zeros | strip_html
+                endif
+                assign days = pb.settings.days | default: 30
+                if days > 0
+                  assign per_day = unit | divided_by: days
+                  assign day_text = per_day | money | strip_html | append: ' ' | append: section.settings.per_day_suffix
+                endif
+                assign available = v.available
+              elsif pb.settings.per_day != blank
+                assign day_text = pb.settings.per_day
+              endif
+              assign card_name = pb.settings.name | default: plan_name
+              assign is_lead = false
+              if n == lead
+                assign is_lead = true
+                assign cta_price = price_text
+                assign lead_name = card_name
+                if is_preview
+                  assign lead_preview = true
+                else
+                  assign sub_variant = v.id
+                  assign sub_plan = plan_id
+                endif
+              endif
+            -%}
+            <label class="cl-plan{% if is_lead %} is-selected{% endif %}{% unless available %} is-unavailable{% endunless %}"
+              data-cl-plan="{{ n }}" data-name="{{ card_name | escape }}" data-price="{{ price_text | escape }}"
+              {% if v != blank %}data-variant="{{ v.id }}" data-selling-plan="{{ plan_id }}"{% else %}data-preview{% endif %}
+              {{ pb.shopify_attributes }}>
+              <input class="cl-plan__input" type="radio" name="cl-plan-{{ sid }}" value="{{ n }}" {% if is_lead %}checked{% endif %}{% unless available %} disabled{% endunless %}>
+              <span class="cl-plan__row">
+                <span class="cl-plan__box" aria-hidden="true"></span>
+                <span>
+                  <span class="cl-plan__name">{{ card_name }}</span>
+                  {%- if pb.settings.note != blank -%}<span class="cl-plan__note">{{ pb.settings.note }}</span>{%- endif -%}
+                  {%- if pb.settings.save != blank -%}<span class="cl-plan__tag cl__data">{{ pb.settings.save }}</span>{%- endif -%}
+                </span>
+                <span class="cl-plan__prices">
+                  <span class="cl-plan__price">{{ price_text }}</span>
+                  {%- if was_text != blank -%}<span class="cl-plan__was"><span class="cl__vh">{{ section.settings.was_label }} </span>{{ was_text }}</span>{%- endif -%}
+                  {%- if day_text != blank -%}<span class="cl-plan__day cl__data">{{ day_text }}</span>{%- endif -%}
+                </span>
+              </span>
+            </label>
+            {%- if pb.settings.detail != blank -%}
+              <div class="cl-detail cl__rte" data-cl-for="{{ n }}" {% unless is_lead %}hidden{% endunless %}>{{ pb.settings.detail }}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        </fieldset>
+        {%- endif -%}
+
+        {%- if gifts.size > 0 -%}
+          <div class="cl-kit">
+            <p class="cl-kit__title"><span class="cl__data">{{ section.settings.kit_title }}</span></p>
+            <ul class="cl-kit__list" role="list">
+              {%- for b in gifts -%}
+                {%- assign pl = b.settings.plans | replace: ',', ' ' | strip -%}
+                {%- assign off = false -%}
+                {%- if pl != blank -%}{%- assign pls = pl | split: ' ' -%}{%- unless pls contains lead_s -%}{%- assign off = true -%}{%- endunless -%}{%- endif -%}
+                <li class="cl-kitrow" data-cl-plans-for="{{ pl }}" {% if off %}hidden{% endif %} {{ b.shopify_attributes }}>
+                  {%- if b.settings.image != blank -%}{{ b.settings.image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}{%- elsif b.settings.image_url != blank -%}<img src="{{ b.settings.image_url }}&width=120" alt="" loading="lazy" width="44" height="44">{%- else -%}<span class="cl-kitrow__ph"></span>{%- endif -%}
+                  <span>{{ b.settings.name }}{%- if b.settings.note != blank -%}<span class="cl-kitrow__note">{{ b.settings.note }}</span>{%- endif -%}</span>
+                  <span class="cl__data">{{ b.settings.value }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+            {%- if laters.size > 0 -%}
+              <details class="cl-later">
+                <summary>{{ section.settings.later_title }}</summary>
+                <ul class="cl-kit__list" role="list">
+                  {%- for b in laters -%}
+                    {%- assign pl = b.settings.plans | replace: ',', ' ' | strip -%}
+                    {%- assign off = false -%}
+                    {%- if pl != blank -%}{%- assign pls = pl | split: ' ' -%}{%- unless pls contains lead_s -%}{%- assign off = true -%}{%- endunless -%}{%- endif -%}
+                    <li class="cl-kitrow" data-cl-plans-for="{{ pl }}" {% if off %}hidden{% endif %} {{ b.shopify_attributes }}>
+                      {%- if b.settings.image != blank -%}{{ b.settings.image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}{%- elsif b.settings.image_url != blank -%}<img src="{{ b.settings.image_url }}&width=120" alt="" loading="lazy" width="44" height="44">{%- else -%}<span class="cl-kitrow__ph"></span>{%- endif -%}
+                      <span>{{ b.settings.name }}<span class="cl-kitrow__note">{{ b.settings.box }}</span></span>
+                      <span class="cl__data">{{ b.settings.value }}</span>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="cl-cta">
+          {%- if product != blank -%}
+          <product-form class="cl-pf" data-hide-errors="false">
+            <div class="product-form__error-message-wrapper cl__data" role="alert" hidden><span class="product-form__error-message"></span></div>
+            {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+              <input type="hidden" name="id" value="{{ sub_variant | default: product.selected_or_first_available_variant.id }}" data-cl-id>
+              <input type="hidden" name="selling_plan" value="{{ sub_plan }}" {% if sub_plan == blank %}disabled{% endif %} data-cl-sp>
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" name="add" class="cl__btn" data-cl-cta {% if lead_preview %}disabled{% endif %}>
+                <span>{{ section.settings.cta_label }}<span data-cl-cta-price>{% if cta_price != blank %} · {{ cta_price }}{% endif %}</span></span>
+                <span class="loading__spinner hidden" aria-hidden="true"></span>
+              </button>
+            {%- endform -%}
+          </product-form>
+          {%- endif -%}
+          <p class="cl-cta__note cl__data" data-cl-preview-note {% unless lead_preview %}hidden{% endunless %}>{{ section.settings.preview_note }}</p>
+        </div>
+
+        {%- if once_variant != blank and section.settings.once_label != blank -%}
+          {%- assign once_money = once_variant.price | money_without_trailing_zeros | strip_html -%}
+          <div class="cl-once">
+            <product-form data-hide-errors="false">
+              <div class="product-form__error-message-wrapper cl__data" role="alert" hidden><span class="product-form__error-message"></span></div>
+              {%- form 'product', product, id: once_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+                <input type="hidden" name="id" value="{{ once_variant.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" name="add" class="cl__link"><span>{{ section.settings.once_label | replace: '[price]', once_money }}</span><span class="loading__spinner hidden" aria-hidden="true"></span></button>
+              {%- endform -%}
+            </product-form>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.assure_1 != blank or section.settings.assure_2 != blank or section.settings.assure_3 != blank -%}
+          <ul class="cl-assure" role="list">
+            {%- if section.settings.assure_1 != blank -%}<li>{{ section.settings.assure_1 }}</li>{%- endif -%}
+            {%- if section.settings.assure_2 != blank -%}<li>{{ section.settings.assure_2 }}</li>{%- endif -%}
+            {%- if section.settings.assure_3 != blank -%}<li>{{ section.settings.assure_3 }}</li>{%- endif -%}
+          </ul>
+        {%- endif -%}
+        {%- if section.settings.show_payment and shop.enabled_payment_types.size > 0 -%}
+          <ul class="cl-pay" role="list" aria-label="{{ 'sections.footer.payment' | t }}">
+            {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if folds.size > 0 -%}
+          <div class="cl-accs">
+            {%- for b in folds -%}
+              <details class="cl-acc" {% if b.settings.anchor != blank %}id="{{ b.settings.anchor | handle }}"{% endif %} {{ b.shopify_attributes }}>
+                <summary><span>{{ b.settings.title }}</span></summary>
+                <div class="cl-acc__body cl__rte">{{ b.settings.text }}</div>
+              </details>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.sticky and product != blank -%}
+    <div class="cl-sticky" data-cl-sticky aria-hidden="true">
+      <div class="cl-sticky__in">
+        <p class="cl-sticky__txt"><span class="cl-sticky__name">{{ section.settings.heading | default: product.title }}</span><span class="cl__data" data-cl-sticky-plan>{{ lead_name }}{% if cta_price != blank %} · {{ cta_price }}{% endif %}</span></p>
+        <button type="submit" form="{{ form_id }}" class="cl__btn" data-cl-sticky-btn tabindex="-1" {% if lead_preview %}disabled{% endif %}>{{ section.settings.cta_label }}</button>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Clinical buy box",
+  "tag": "section",
+  "class": "section-cl-buy",
+  "settings": [
+    { "type": "header", "content": "Product" },
+    { "type": "text", "id": "rating_text", "label": "Rating", "default": "4.8 from 103 reviews" },
+    { "type": "text", "id": "rating_link", "label": "Rating link", "default": "#reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to use the product title." },
+    { "type": "text", "id": "spec", "label": "Spec line", "default": "60 vegan capsules · 30 days · Two a day with breakfast" },
+    { "type": "richtext", "id": "claim", "label": "Claim", "default": "<p>One daily formula for people who’ve noticed the slowdown.</p>" },
+    { "type": "text", "id": "gallery_label", "label": "Gallery label (screen readers)", "default": "Product images" },
+    { "type": "header", "content": "Plans" },
+    { "type": "text", "id": "plans_label", "label": "Plans label", "default": "Choose your plan" },
+    { "type": "range", "id": "lead_plan", "label": "Plan selected on load", "min": 1, "max": 4, "step": 1, "default": 1 },
+    { "type": "text", "id": "per_day_suffix", "label": "Per-day suffix", "default": "a day" },
+    { "type": "text", "id": "was_label", "label": "Was-price label (screen readers)", "default": "Usually" },
+    { "type": "text", "id": "preview_note", "label": "Note under the button when a plan isn’t on sale yet", "default": "This plan isn’t available to order yet." },
+    { "type": "text", "id": "kit_title", "label": "Kit title", "default": "Included with your first box" },
+    { "type": "text", "id": "later_title", "label": "Later gifts title", "default": "Thank-you gifts in later boxes" },
+    { "type": "header", "content": "Buying" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Add to cart" },
+    { "type": "text", "id": "once_label", "label": "One-time purchase line", "info": "[price] is replaced with the one-time price. Leave empty to hide.", "default": "Or buy once for [price], no subscription" },
+    { "type": "inline_richtext", "id": "assure_1", "label": "Assurance 1", "default": "90-day money-back guarantee" },
+    { "type": "inline_richtext", "id": "assure_2", "label": "Assurance 2", "default": "Free next-day UK delivery" },
+    { "type": "inline_richtext", "id": "assure_3", "label": "Assurance 3", "default": "Skip, pause or cancel online" },
+    { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "default": true },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky add-to-cart bar", "default": true }
+  ],
+  "blocks": [
+    { "type": "slide", "name": "Gallery image", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "image_alt", "label": "Alt text" }
+    ] },
+    { "type": "outcome", "name": "Outcome", "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Energy" },
+      { "type": "text", "id": "text", "label": "Text", "default": "Afternoons that don’t fade" }
+    ] },
+    { "type": "plan", "name": "Plan", "settings": [
+      { "type": "text", "id": "name", "label": "Name", "info": "Leave empty to use the Skio plan name." },
+      { "type": "text", "id": "note", "label": "Note" },
+      { "type": "text", "id": "save", "label": "Tag" },
+      { "type": "number", "id": "days", "label": "Days per box", "default": 30, "info": "Used to work out the price per day." },
+      { "type": "text", "id": "price", "label": "Price", "info": "Shown only while no Skio plan is behind this card." },
+      { "type": "text", "id": "was", "label": "Was", "info": "Shown only while no Skio plan is behind this card." },
+      { "type": "text", "id": "per_day", "label": "Per day", "info": "Shown only while no Skio plan is behind this card." },
+      { "type": "richtext", "id": "detail", "label": "Details", "info": "Shown under the cards while this plan is chosen." }
+    ] },
+    { "type": "gift", "name": "Kit item", "settings": [
+      { "type": "text", "id": "name", "label": "Name", "default": "Forever jar" },
+      { "type": "text", "id": "note", "label": "Note" },
+      { "type": "text", "id": "value", "label": "Value", "default": "£10" },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "image_url", "label": "Image URL (fallback)" },
+      { "type": "text", "id": "plans", "label": "Plans", "info": "Plan numbers this item comes with, e.g. 2. Empty = every plan." }
+    ] },
+    { "type": "later", "name": "Later gift", "settings": [
+      { "type": "text", "id": "box", "label": "Box", "default": "Box 2" },
+      { "type": "text", "id": "name", "label": "Name", "default": "Bottle" },
+      { "type": "text", "id": "value", "label": "Value", "default": "£15" },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "image_url", "label": "Image URL (fallback)" },
+      { "type": "text", "id": "plans", "label": "Plans", "info": "Plan numbers this gift comes with. Empty = every plan." }
+    ] },
+    { "type": "fold", "name": "Accordion", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "How to take it" },
+      { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Two capsules, once a day, with your first meal.</p>" },
+      { "type": "text", "id": "anchor", "label": "Anchor" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical buy box" }]
+}
+{% endschema %}

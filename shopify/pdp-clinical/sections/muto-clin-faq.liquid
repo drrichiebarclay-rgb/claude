@@ -1,0 +1,44 @@
+{%- comment -%} MUTO clinical: questions. Heading and contact left, answers right. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign qs = section.blocks | where: 'type', 'q' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap cl-faq">
+    <div class="cl-faq__side">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}<div class="cl__lede cl__rte">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <div>
+      {%- for b in qs -%}
+        <details class="cl-acc" {{ b.shopify_attributes }}>
+          <summary><span>{{ b.settings.title }}</span></summary>
+          <div class="cl-acc__body cl__rte">{{ b.settings.text }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- if section.settings.schema_on and qs.size > 0 -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{%- for b in qs -%}{"@type":"Question","name":{{ b.settings.title | json }},"acceptedAnswer":{"@type":"Answer","text":{{ b.settings.text | strip_html | json }}}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Clinical FAQ",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "faq" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Questions, answered straight." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "checkbox", "id": "schema_on", "label": "Add FAQ structured data", "default": true }
+  ],
+  "blocks": [
+    { "type": "q", "name": "Question", "settings": [
+      { "type": "text", "id": "title", "label": "Question" },
+      { "type": "richtext", "id": "text", "label": "Answer" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical FAQ" }]
+}
+{% endschema %}

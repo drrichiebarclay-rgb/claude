@@ -1,0 +1,45 @@
+{%- comment -%} MUTO clinical: customer quotes in a ruled grid, with the rating and a link to every review. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign quotes = section.blocks | where: 'type', 'quote' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      <p class="cl__lede cl-vo__rate">
+        <span class="cl-stars" aria-hidden="true">{%- for i in (1..5) -%}<svg viewBox="0 0 16 16"><path d="m8 1.2 2.1 4.4 4.8.6-3.5 3.3.9 4.8L8 12l-4.3 2.3.9-4.8L1.1 6.2l4.8-.6z"/></svg>{%- endfor -%}</span>
+        <span style="color:var(--cl-ink)">{{ section.settings.rating }}</span>
+        {%- if section.settings.link_label != blank -%}<a class="cl__link" href="{{ section.settings.link }}">{{ section.settings.link_label }}</a>{%- endif -%}
+      </p>
+    </header>
+    <ul class="cl-vo" role="list">
+      {%- for b in quotes -%}
+        <li class="cl-vo__item" {{ b.shopify_attributes }}>
+          <blockquote class="cl-vo__q">{{ b.settings.quote }}</blockquote>
+          <p class="cl__data">{{ b.settings.name }}{% if b.settings.detail != blank %} · {{ b.settings.detail }}{% endif %}</p>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical quotes",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "results" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "In their words." },
+    { "type": "text", "id": "rating", "label": "Rating", "default": "4.8 from 103 reviews" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Read all reviews" },
+    { "type": "text", "id": "link", "label": "Link", "default": "#reviews" }
+  ],
+  "blocks": [
+    { "type": "quote", "name": "Quote", "settings": [
+      { "type": "textarea", "id": "quote", "label": "Quote" },
+      { "type": "text", "id": "name", "label": "Name" },
+      { "type": "text", "id": "detail", "label": "Detail", "default": "Verified customer" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical quotes" }]
+}
+{% endschema %}

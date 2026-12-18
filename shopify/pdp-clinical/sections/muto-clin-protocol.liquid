@@ -1,0 +1,48 @@
+{%- comment -%} MUTO clinical: the 90-day protocol, step by step, with what to check at each point. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign steps = section.blocks | where: 'type', 'step' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}{% if section.settings.dark %} cl--ink{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.lede != blank -%}<p class="cl__lede">{{ section.settings.lede }}</p>{%- endif -%}
+    </header>
+    <ol class="cl-pro" role="list" style="--cl-cols:{{ steps.size | at_least: 1 }}">
+      {%- for b in steps -%}
+        <li class="cl-pro__step" {{ b.shopify_attributes }}>
+          <p class="cl-pro__when">{{ b.settings.when }}</p>
+          <h3 class="cl__h3">{{ b.settings.title }}</h3>
+          <div class="cl__rte">{{ b.settings.text }}</div>
+          {%- if b.settings.check != blank -%}
+            <div class="cl-pro__check"><span class="cl__data">{{ section.settings.check_label }}</span><p>{{ b.settings.check }}</p></div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+    {%- if section.settings.foot != blank -%}<p class="cl__note" style="margin-top:28px">{{ section.settings.foot }}</p>{%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical protocol",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "what-to-expect" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "checkbox", "id": "dark", "label": "Dark background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "First you feel it. Then you check it." },
+    { "type": "textarea", "id": "lede", "label": "Intro" },
+    { "type": "text", "id": "check_label", "label": "Check label", "default": "What to check" },
+    { "type": "textarea", "id": "foot", "label": "Footnote" }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Step", "settings": [
+      { "type": "text", "id": "when", "label": "When", "default": "Day 30" },
+      { "type": "text", "id": "title", "label": "Title" },
+      { "type": "richtext", "id": "text", "label": "Text" },
+      { "type": "textarea", "id": "check", "label": "What to check" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical protocol" }]
+}
+{% endschema %}

@@ -1,0 +1,86 @@
+{%- comment -%} MUTO clinical: what customers reported, the published study behind the key ingredient, and the midlife rationale table. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'muto-clinical.js' | asset_url }}" defer="defer"></script>
+{%- assign results = section.blocks | where: 'type', 'result' -%}
+{%- assign rows = section.blocks | where: 'type', 'row' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.lede != blank -%}<p class="cl__lede">{{ section.settings.lede }}</p>{%- endif -%}
+    </header>
+    <div class="cl-ev__grid">
+      <div>
+        {%- if section.settings.results_label != blank -%}<p class="cl__data" style="margin-bottom:20px">{{ section.settings.results_label }}</p>{%- endif -%}
+        <ul class="cl-bars" role="list">
+          {%- for b in results -%}
+            {%- assign frac = b.settings.value | times: 1.0 | divided_by: 100 -%}
+            <li class="cl-bar" {{ b.shopify_attributes }}>
+              <span class="cl-bar__label">{{ b.settings.label }}</span>
+              <span class="cl-bar__value">{{ b.settings.value }}%</span>
+              <span class="cl-bar__track" aria-hidden="true"><span class="cl-bar__fill" data-cl-bar="{{ frac }}" style="transform:scaleX({{ frac }})"></span></span>
+              <span class="cl-bar__text">{{ b.settings.text }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+      {%- if section.settings.study_value != blank -%}
+        <figure class="cl-study">
+          <p class="cl__data">{{ section.settings.study_label }}</p>
+          <p class="cl-study__value">{{ section.settings.study_value }}</p>
+          <figcaption class="cl-study__text">{{ section.settings.study_text }}</figcaption>
+          {%- if section.settings.study_source != blank -%}<p class="cl-study__src cl__data">{{ section.settings.study_source }}</p>{%- endif -%}
+        </figure>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.foot != blank -%}<p class="cl-ev__foot cl__note">{{ section.settings.foot }}</p>{%- endif -%}
+
+    {%- if rows.size > 0 -%}
+      <table class="cl-table">
+        {%- if section.settings.table_title != blank -%}<caption><span class="cl__h3">{{ section.settings.table_title }}</span></caption>{%- endif -%}
+        <thead><tr><th scope="col" class="cl__data">{{ section.settings.col_1 }}</th><th scope="col" class="cl__data">{{ section.settings.col_2 }}</th></tr></thead>
+        <tbody>
+          {%- for b in rows -%}
+            <tr {{ b.shopify_attributes }}><td>{{ b.settings.left }}</td><td>{{ b.settings.right }}</td></tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+      {%- if section.settings.table_note != blank -%}<p class="cl-ev__foot cl__note">{{ section.settings.table_note }}</p>{%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical evidence",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "evidence" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "What people noticed, and the science behind it." },
+    { "type": "textarea", "id": "lede", "label": "Intro" },
+    { "type": "text", "id": "results_label", "label": "Results label", "default": "Customer survey, 87 people aged 30 to 50" },
+    { "type": "text", "id": "study_label", "label": "Study label", "default": "Published study" },
+    { "type": "text", "id": "study_value", "label": "Study figure", "default": "51%" },
+    { "type": "textarea", "id": "study_text", "label": "Study text" },
+    { "type": "text", "id": "study_source", "label": "Study source" },
+    { "type": "textarea", "id": "foot", "label": "Footnote" },
+    { "type": "header", "content": "Table" },
+    { "type": "text", "id": "table_title", "label": "Table title", "default": "Built for the biology of midlife" },
+    { "type": "text", "id": "col_1", "label": "Column 1", "default": "What changes from your 40s" },
+    { "type": "text", "id": "col_2", "label": "Column 2", "default": "What MUTO gives you" },
+    { "type": "textarea", "id": "table_note", "label": "Table footnote" }
+  ],
+  "blocks": [
+    { "type": "result", "name": "Result", "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Energy" },
+      { "type": "range", "id": "value", "label": "Percent", "min": 0, "max": 100, "step": 1, "default": 92 },
+      { "type": "textarea", "id": "text", "label": "Text" }
+    ] },
+    { "type": "row", "name": "Table row", "settings": [
+      { "type": "text", "id": "left", "label": "Column 1" },
+      { "type": "text", "id": "right", "label": "Column 2" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical evidence" }]
+}
+{% endschema %}

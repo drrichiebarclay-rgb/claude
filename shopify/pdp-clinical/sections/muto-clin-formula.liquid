@@ -1,0 +1,66 @@
+{%- comment -%} MUTO clinical: the formula as a spec sheet, grouped, every dose per serving. {%- endcomment -%}
+{{ 'muto-clinical.css' | asset_url | stylesheet_tag }}
+{%- assign items = section.blocks | where: 'type', 'item' -%}
+{%- assign groups = section.settings.groups | split: '|' -%}
+<section class="cl cl__section{% if section.settings.field %} cl--field{% endif %}" {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %} aria-labelledby="cl-h-{{ section.id }}">
+  <div class="cl__wrap">
+    <header class="cl__head">
+      <h2 class="cl__h2" id="cl-h-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- if section.settings.lede != blank -%}<p class="cl__lede">{{ section.settings.lede }}</p>{%- endif -%}
+    </header>
+    <div class="cl-fx__grid">
+      <aside class="cl-fx__aside">
+        {%- if section.settings.image != blank -%}
+          <div class="cl-fx__img">{{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 30vw, 100vw', widths: '500, 750, 1000', alt: section.settings.image.alt }}</div>
+        {%- endif -%}
+        {%- if section.settings.aside != blank -%}<div class="cl__rte cl__note" style="font-size:15px">{{ section.settings.aside }}</div>{%- endif -%}
+      </aside>
+      <div>
+        {%- for g in groups -%}
+          {%- assign gname = g | strip -%}
+          {%- assign hits = 0 -%}{%- for b in items -%}{%- assign bg = b.settings.group | strip -%}{%- if bg == gname -%}{%- assign hits = hits | plus: 1 -%}{%- endif -%}{%- endfor -%}
+          {%- if hits == 0 -%}{%- continue -%}{%- endif -%}
+          <div class="cl-fx__group">
+            <p class="cl-fx__gname"><span class="cl__data" style="color:inherit">{{ gname }}</span><span class="cl__data">{{ section.settings.per_label }}</span></p>
+            <ul class="cl-fx__rows" role="list">
+              {%- for b in items -%}{%- assign bg = b.settings.group | strip -%}{%- if bg != gname -%}{%- continue -%}{%- endif -%}
+                <li class="cl-fx__row" {{ b.shopify_attributes }}>
+                  <span class="cl-fx__name">{{ b.settings.name }}</span>
+                  <span class="cl-fx__form">{{ b.settings.form }}</span>
+                  <span class="cl-fx__amt">{{ b.settings.amount }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endfor -%}
+        {%- if section.settings.foot != blank -%}<p class="cl__note" style="margin-top:24px">{{ section.settings.foot }}</p>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Clinical formula",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor", "default": "formula" },
+    { "type": "checkbox", "id": "field", "label": "Grey background", "default": false },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "19 ingredients. Every dose on the label." },
+    { "type": "textarea", "id": "lede", "label": "Intro" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "richtext", "id": "aside", "label": "Side note" },
+    { "type": "text", "id": "groups", "label": "Groups, in order", "default": "NR, for NAD+|Vitamins|Minerals|Other actives", "info": "Separate with |. Each ingredient's group must match one of these." },
+    { "type": "text", "id": "per_label", "label": "Amount column label", "default": "Per 2 capsules" },
+    { "type": "textarea", "id": "foot", "label": "Footnote" }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Ingredient", "settings": [
+      { "type": "text", "id": "group", "label": "Group", "default": "Vitamins" },
+      { "type": "text", "id": "name", "label": "Name", "default": "Vitamin D3" },
+      { "type": "text", "id": "form", "label": "Form" },
+      { "type": "text", "id": "amount", "label": "Amount", "default": "50mcg" }
+    ] }
+  ],
+  "presets": [{ "name": "Clinical formula" }]
+}
+{% endschema %}
