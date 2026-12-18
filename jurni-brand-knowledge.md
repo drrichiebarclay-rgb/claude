@@ -258,3 +258,27 @@ Minimal and purposeful. Nothing bounces, spins or loops for attention.
 - Plan cards and buttons only change colour or border on hover or select (0.2s).
 - Accordions open instantly.
 - Under prefers-reduced-motion, all motion is switched off.
+
+---
+
+## Out of date in Jurni now (checked 18 Dec 2026)
+
+Jurni's current skills and shop colours still contain these. Replace them when you paste:
+
+- **Brand claims**
+  - "Reviewed by 7 scientists". It's six advisors.
+  - "Tested by four universities". The about page says 3 universities, so confirm which number is right.
+  - Monthly plan as "Save 35% … welcome kit worth £62". It's now Save 36% and £32 of free gifts.
+  - Home "3 months for £150 · £50/mo · £1.67 a day". It's now £99 for 3 months, £1.10 a day, £87 of gifts.
+  - Mixed review counts (103, 109 and 150+). Use 4.8 from 109.
+  - "Adviser". Use "advisor".
+- **Brand elements and design details**
+  - Mint primary CTA with a 4px radius. It's now an ink button with square corners, and mint is an accent only.
+  - Cyan accent `#5EFAFF`. It's now mint `#C9FFB7`.
+  - Teal accents. These are now ink.
+- **Brand motion**: replace with the values above (ease `cubic-bezier(0.2, 0.7, 0.2, 1)`, quote ticker about 140s).
+- **Shop brand tokens** (Jurni settings, not a skill)
+  - Primary button fill: mint → ink `#242223` with white text.
+  - Accent and discount fill: cyan → mint `#C9FFB7`.
+  - Radii: card 8px, button 4px, media 10px → 0 for all three.
+  - Surface 2: `#FAFAFA` → `#F3F3F1`.
